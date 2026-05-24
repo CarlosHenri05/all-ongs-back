@@ -1,0 +1,86 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+  ONG
+}
+
+enum OngCategory {
+  EDUCACAO
+  SAUDE
+  MEIO_AMBIENTE
+  PROTECAO_ANIMAL
+  DIREITOS_HUMANOS
+  ASSISTENCIA_SOCIAL
+  CULTURA_E_ARTE
+  ESPORTE
+  DESENVOLVIMENTO
+  OUTROS
+}
+
+model User {
+  id       String @id @default(uuid())
+  name     String
+  email    String @unique
+  password String
+  role     Role   @default(USER)
+
+  donations    Donation[]
+  favoriteOngs Ong[]      @relation("UserFavoriteOngs")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Ong {
+  id          String      @id @default(uuid())
+  name        String
+  email       String @unique
+  cnpj        String @unique
+  description String
+  category    OngCategory
+  location    String
+
+  role      Role @default(ONG)
+
+  password String
+
+  donations   Donation[]
+  favoritedBy User[]     @relation("UserFavoriteOngs")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("ongs")
+}
+
+model Donation {
+  id      String  @id @default(uuid())
+  amount  Float?
+  message String?
+
+  userId String
+  ongId  String
+
+  user User @relation(fields: [userId], references: [id])
+  ong  Ong  @relation(fields: [ongId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@map("donations")
+}
